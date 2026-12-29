@@ -1,12 +1,13 @@
 package dev.spotifyintegration.ui;
 
 import dev.spotifyintegration.SpotifyIntegration;
+import dev.spotifyintegration.compat.InputScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-public final class HudEditorScreen extends Screen {
+public final class HudEditorScreen extends InputScreen {
     private final SpotifyIntegration mod;
     private final Screen parent;
     private boolean dragging;
@@ -35,8 +36,7 @@ public final class HudEditorScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
-    @Override public boolean mouseClicked(double x, double y, int button) {
-        if (super.mouseClicked(x, y, button)) return true;
+    @Override protected boolean onCardClick(double x, double y, int button) {
         CardLayout layout = mod.card().layout(width, height);
         if (button != 0 || !layout.contains(x, y)) return false;
         dragging = true;
@@ -44,19 +44,19 @@ public final class HudEditorScreen extends Screen {
         return true;
     }
 
-    @Override public boolean mouseDragged(double x, double y, int button, double deltaX, double deltaY) {
+    @Override protected boolean onCardDrag(double x, double y, int button, double deltaX, double deltaY) {
         if (dragging && button == 0) {
             CardLayout layout = mod.card().layout(width, height);
             mod.config().x = CardLayout.normalized(x - grabX, width - Math.ceil(CardLayout.WIDTH * layout.scale()));
             mod.config().y = CardLayout.normalized(y - grabY, height - Math.ceil(CardLayout.HEIGHT * layout.scale()));
             return true;
         }
-        return super.mouseDragged(x, y, button, deltaX, deltaY);
+        return false;
     }
 
-    @Override public boolean mouseReleased(double x, double y, int button) {
+    @Override protected boolean onCardRelease(double x, double y, int button) {
         if (button == 0 && dragging) { dragging = false; return true; }
-        return super.mouseReleased(x, y, button);
+        return false;
     }
 
     @Override public void removed() { mod.config().save(SpotifyIntegration.LOGGER); }

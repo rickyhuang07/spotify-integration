@@ -1,5 +1,6 @@
 {
   "category.spotify_integration": "Spotify Integration",
+  "key.category.spotify_integration.controls": "Spotify Integration",
   "key.spotify_integration.open": "Open Spotify controls",
   "key.spotify_integration.toggle": "Play / pause Spotify",
   "key.spotify_integration.next": "Next Spotify track",

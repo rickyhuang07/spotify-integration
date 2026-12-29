@@ -2,13 +2,13 @@
 
 A standalone, client-side Minecraft mod inspired by OneClient's media HUD and menu controls. It uses **Polyfrost's MediaSession backend**, the same media library used by EvergreenHUD and PolyPlus, with a new Minecraft-native interface. OneClient, OneConfig and PolyPlus are not required.
 
-**Initial target: Minecraft 1.21.1 · Fabric · Java 21.** The target client/version was unspecified when this workspace was created. This JAR requires a client that allows third-party Fabric mods for 1.21.1; it cannot be installed into clients that prohibit custom mods. Forge, NeoForge, Ornithe and other Minecraft versions need separate ports.
+**Build targets: Minecraft 1.21 through 1.21.11 · Fabric · Java 21.** Each Minecraft release has its own build, with adapters for its rendering, textures, HUD and input APIs. Install the JAR matching your exact Minecraft version. This requires a client that allows third-party Fabric mods. Forge, NeoForge and Ornithe need separate ports. See [Validation](#validation) for the current verification limits.
 
 ## Install
 
-1. Install Fabric Loader **0.16.14 or newer** for Minecraft **1.21.1** in your chosen launcher.
-2. Add [Fabric API for 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) to that instance's `mods` folder.
-3. Copy `dist/spotify-integration-1.0.0.jar` into the same folder.
+1. Install Fabric Loader for your Minecraft version in your chosen launcher: **0.16.14+** for 1.21–1.21.8, **0.17.2+** for 1.21.9–1.21.10, or **0.18.2+** for 1.21.11. Fabric API may require a newer loader; use a loader satisfying both mods.
+2. Add [Fabric API matching your Minecraft version](https://modrinth.com/mod/fabric-api/versions) to that instance's `mods` folder.
+3. Build the matching mod JAR as described below, or download the artifact for your version from a successful **Actions → Build all Minecraft 1.21 versions** run in your GitHub repository. Copy the `spotify-integration-1.0.0+mc<VERSION>.jar` into the same folder. Install only one version of this mod; the `-sources.jar` is for developers.
 4. Open the **Spotify desktop app**, start playback there, and launch Minecraft.
 5. Press **M** in-game, or use the **Spotify** button on the title/pause menu.
 
@@ -34,14 +34,24 @@ MediaSession supplies macOS, Windows and Linux backends. Windows uses system med
 
 ## Develop
 
-Install a JDK 21 and run:
+Install a JDK 21. Choose your Minecraft version with `-Pminecraft_version` (the default remains 1.21.1):
 
 ```sh
-./gradlew build
-./gradlew runClient
+./gradlew build -Pminecraft_version=1.21.8
+./gradlew runClient -Pminecraft_version=1.21.8
 ```
 
-The normal Gradle build writes the installable JAR to `build/libs/spotify-integration-1.0.0.jar`; the `-sources.jar` is for source browsing. Fabric API remains an external mod dependency. MediaSession, Kotlin standard library and JNA are included in the mod JAR.
+The installable JAR in this example is `build/1.21.8/libs/spotify-integration-1.0.0+mc1.21.8.jar`. Build outputs and development game directories are separated by Minecraft version. Fabric API remains an external mod dependency. MediaSession, Kotlin standard library and JNA are included in each mod JAR.
+
+All twelve releases are configured: **1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10 and 1.21.11**. To build and check them all (requires Python 3 as well as Java 21):
+
+```sh
+python3 scripts/build_all.py
+```
+
+GitHub Actions uses the same version catalog to compile, test, remap and check the packaged JAR for every release. Each artifact is labeled with its Minecraft version. The manifest accepts only that exact version so the loader rejects mismatched JARs before initialization. There is no wildcard compatibility claim for a single JAR.
+
+The old `dist/spotify-integration-1.0.0.jar`, if present in a local workspace, is the original 1.21.1-only artifact; these source changes do not update it.
 
 On the Mac where this workspace was created, a project-local JDK is available at:
 
@@ -57,16 +67,18 @@ Source layout:
 | Area | Location |
 | --- | --- |
 | Fabric hooks, key bindings, lifecycle | `src/main/java/dev/spotifyintegration/SpotifyIntegration.java` |
+| Version selection and dependencies | `gradle/minecraft-versions.json` |
+| Version-specific GUI, input and Fabric adapters | `src/compat/` |
 | Desktop media adapter and artwork | `src/main/java/dev/spotifyintegration/media/` |
 | HUD, settings and position editor | `src/main/java/dev/spotifyintegration/ui/` |
 | Persistent settings | `src/main/java/dev/spotifyintegration/config/ModConfig.java` |
 | Layout and hit-testing tests | `src/test/java/dev/spotifyintegration/ui/CardLayoutTest.java` |
 
-To port to another loader/version, keep the `media/MediaController` adapter and replace the Fabric hooks and Minecraft GUI code. Do not assume changing only the version in the manifest is sufficient.
+To add a future version, update the catalog and supply adapters for any changed APIs. To port to another loader, keep the `media/MediaController` adapter and replace the Fabric hooks and Minecraft GUI code.
 
 ## Validation
 
-See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for the checks performed on the supplied JAR and the remaining in-game checks.
+The updated production sources compile against cached Minecraft/Fabric 1.21.1 dependencies, pass all four existing JUnit tests, and pass manual 1.21.1 remapping/packaging checks. The full twelve-version Gradle matrix has not been run in the restricted development environment, where dependency downloads are blocked. A successful matrix run and live game checks are still required before publishing these builds as verified releases. See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for details and the manual acceptance checklist.
 
 ## Upstream and licensing
 

@@ -1,12 +1,25 @@
 plugins {
-    id 'fabric-loom' version '1.8.13'
+    id 'fabric-loom' version '1.14.10'
     id 'maven-publish'
 }
 
-version = '1.0.0'
+def targets = new groovy.json.JsonSlurper().parse(file('gradle/minecraft-versions.json'))
+def minecraftVersion = providers.gradleProperty('minecraft_version').getOrElse('1.21.1')
+def target = targets[minecraftVersion]
+if (target == null) {
+    throw new GradleException("Unsupported Minecraft version '${minecraftVersion}'. Choose: ${targets.keySet().join(', ')}")
+}
+
+version = "1.0.0+mc${minecraftVersion}"
 group = 'dev.spotifyintegration'
 
 base { archivesName = 'spotify-integration' }
+// Keep each version's classes, resources and release JARs in its own directory.
+layout.buildDirectory = file("build/${minecraftVersion}")
+loom { runs { client { runDir "run/${minecraftVersion}" } } }
+sourceSets.main.java {
+    target.adapters.each { adapter -> srcDir "src/compat/${adapter}/java" }
+}
 
 repositories {
     maven { url = 'https://repo.polyfrost.org/releases' }
@@ -14,10 +27,10 @@ repositories {
 }
 
 dependencies {
-    minecraft 'com.mojang:minecraft:1.21.1'
-    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
-    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+    minecraft "com.mojang:minecraft:${minecraftVersion}"
+    mappings "net.fabricmc:yarn:${target.yarn}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${target.loader}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
 
     // The same operating-system media backend used by EvergreenHUD / PolyPlus.
     implementation(include('org.polyfrost:MediaSession:2.0.0')) { transitive = false }
@@ -38,7 +51,11 @@ test { useJUnitPlatform() }
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
+    inputs.property 'minecraft_version', minecraftVersion
+    inputs.property 'loader_version', target.loader
+    filesMatching('fabric.mod.json') {
+        expand version: project.version, minecraft_version: minecraftVersion, loader_version: target.loader
+    }
 }
 
 jar {

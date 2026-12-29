@@ -1,6 +1,8 @@
 package dev.spotifyintegration.ui;
 
 import dev.spotifyintegration.SpotifyIntegration;
+import dev.spotifyintegration.compat.GuiMatrices;
+import dev.spotifyintegration.compat.GuiTextures;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
@@ -24,10 +26,7 @@ public final class MediaCard {
         var font = MinecraftClient.getInstance().textRenderer;
         MediaInfo info = mod.media().current();
         boolean playing = info != null && info.getPlaying();
-        var matrix = context.getMatrices();
-        matrix.push();
-        matrix.translate(layout.x(), layout.y(), 0);
-        matrix.scale((float) layout.scale(), (float) layout.scale(), 1);
+        GuiMatrices.push(context, layout.x(), layout.y(), (float) layout.scale());
         rounded(context, 0, 2, 280, 92, 9, 0x66000000);
         rounded(context, 0, 0, 280, 92, 9, 0xF0161C19);
         context.fill(12, 0, 268, 1, 0xFF2F3A34);
@@ -38,7 +37,7 @@ public final class MediaCard {
         rounded(context, 12, 26, 44, 44, 5, 0xFF263A2E);
         Identifier art = mod.art().texture();
         if (art != null && info != null) {
-            context.drawTexture(art, 12, 26, 44, 44, 0, 0, 64, 64, 64, 64);
+            GuiTextures.drawAlbum(context, art);
         } else {
             context.fill(27, 38, 30, 55, GREEN);
             context.fill(30, 38, 42, 41, GREEN);
@@ -82,7 +81,7 @@ public final class MediaCard {
             int progress = (int) (256 * fraction);
             if (progress > 0) context.fill(12, 79, 12 + progress, 82, GREEN);
         }
-        matrix.pop();
+        GuiMatrices.pop(context);
     }
 
     public boolean click(CardLayout layout, double mouseX, double mouseY) {

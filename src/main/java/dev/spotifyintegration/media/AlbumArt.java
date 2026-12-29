@@ -1,8 +1,8 @@
 package dev.spotifyintegration.media;
 
+import dev.spotifyintegration.compat.AlbumTextures;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -68,8 +68,7 @@ public final class AlbumArt implements AutoCloseable {
                     if (closed || generation.get() != request) return;
                     try {
                         NativeImage image = NativeImage.read(png);
-                        NativeImageBackedTexture uploaded = new NativeImageBackedTexture(image);
-                        texture = client.getTextureManager().registerDynamicTexture("spotify_album", uploaded);
+                        texture = AlbumTextures.upload(client, image);
                     } catch (Exception e) { logger.debug("Could not upload album art", e); }
                 });
             } catch (Exception e) { logger.debug("Could not decode album art", e); }

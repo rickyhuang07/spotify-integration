@@ -1,6 +1,8 @@
 package dev.spotifyintegration;
 
 import dev.spotifyintegration.config.ModConfig;
+import dev.spotifyintegration.compat.HudBridge;
+import dev.spotifyintegration.compat.KeyBindings;
 import dev.spotifyintegration.media.AlbumArt;
 import dev.spotifyintegration.media.MediaController;
 import dev.spotifyintegration.ui.MediaCard;
@@ -9,8 +11,6 @@ import dev.spotifyintegration.ui.SpotifyScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import org.polyfrost.mediasession.MediaCommand;
@@ -38,8 +37,7 @@ public final class SpotifyIntegration implements ClientModInitializer {
     public MediaCard card() { return card; }
 
     private static KeyBinding key(String name, int code) {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding("key.spotify_integration." + name,
-                InputUtil.Type.KEYSYM, code, "category.spotify_integration"));
+        return KeyBindings.register("key.spotify_integration." + name, code);
     }
 
     @Override public void onInitializeClient() {
@@ -63,7 +61,7 @@ public final class SpotifyIntegration implements ClientModInitializer {
             while (previous.wasPressed()) media.send(MediaCommand.Previous);
             art.update(media.artwork());
         });
-        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+        HudBridge.register(context -> {
             var info = media.current();
             if (!config.enabled || client.options.hudHidden || client.currentScreen instanceof SpotifyScreen
                     || client.currentScreen instanceof HudEditorScreen || info == null) return;

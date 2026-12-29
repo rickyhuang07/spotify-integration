@@ -1,12 +1,13 @@
 package dev.spotifyintegration.ui;
 
 import dev.spotifyintegration.SpotifyIntegration;
+import dev.spotifyintegration.compat.InputScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-public final class SpotifyScreen extends Screen {
+public final class SpotifyScreen extends InputScreen {
     private final SpotifyIntegration mod;
     private final Screen parent;
 
@@ -63,8 +64,7 @@ public final class SpotifyScreen extends Screen {
         }
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) return true;
+    @Override protected boolean onCardClick(double mouseX, double mouseY, int button) {
         return button == 0 && mod.card().click(previewLayout(), mouseX, mouseY);
     }
 
