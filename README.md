@@ -8,7 +8,7 @@ A standalone, client-side Minecraft mod inspired by OneClient's media HUD and me
 
 1. Install Fabric Loader **0.18.4 or newer** for **Minecraft 26.1.1** in your launcher. For the older targets, use **0.16.14+** for 1.21–1.21.8, **0.17.2+** for 1.21.9–1.21.10, or **0.18.2+** for 1.21.11. Fabric API may require a newer loader; use a loader satisfying both mods.
 2. Add [Fabric API matching your Minecraft version](https://modrinth.com/mod/fabric-api/versions) to that instance's `mods` folder.
-3. Build the matching mod JAR as described below, or download the artifact for your version from a successful **Actions → Build Minecraft versions** run in your GitHub repository. For 26.1.1, copy `spotify-integration-1.0.0+mc26.1.1.jar` into the same folder. Install only one version of this mod; the `-sources.jar` is for developers.
+3. For 26.1.1, use the locally built [release JAR](dist/spotify-integration-1.0.0+mc26.1.1.jar), or build the matching mod JAR as described below. GitHub Actions also produces artifacts for each version after a successful **Build Minecraft versions** run. Copy `spotify-integration-1.0.0+mc26.1.1.jar` into the same folder. Install only one version of this mod; the `-sources.jar` is for developers.
 4. Open the **Spotify desktop app**, start playback there, and launch Minecraft.
 5. Press **M** in-game, or use the **Spotify** button on the title/pause menu.
 
@@ -34,10 +34,9 @@ MediaSession supplies macOS, Windows and Linux backends. Windows uses system med
 
 ## Develop
 
-Install **JDK 25** and select it for Gradle (`JAVA_HOME` and your IDE's Gradle JVM). On macOS, after installing a JDK 25:
+Launch the wrapper with **Java 17 or newer**. Gradle selects an installed JDK 25 or downloads one automatically using the daemon JVM criteria in `gradle/gradle-daemon-jvm.properties`. Missing compiler toolchains are provisioned with the Foojay resolver configured in `settings.gradle`. The first build needs internet access:
 
 ```sh
-export JAVA_HOME="$(/usr/libexec/java_home -v 25)"
 ./gradlew build
 ```
 
@@ -52,7 +51,7 @@ You can also select a target explicitly:
 
 Build outputs and development game directories are separated by Minecraft version. Fabric API remains an external mod dependency. MediaSession, Kotlin standard library and JNA are included in each mod JAR.
 
-Thirteen releases are configured: **26.1.1**, plus **1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10 and 1.21.11**. To build and check them all, install Python 3 and both JDKs 21 and 25, and run Gradle with JDK 25:
+Thirteen releases are configured: **26.1.1**, plus **1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10 and 1.21.11**. To build and check them all, install Python 3 and launch the wrapper with Java 17 or newer. Gradle provisions missing JDKs 21 and 25:
 
 ```sh
 python3 scripts/build_all.py
@@ -62,14 +61,13 @@ GitHub Actions uses the same version catalog to compile, test and check the pack
 
 The old `dist/spotify-integration-1.0.0.jar`, if present in a local workspace, is the original 1.21.1-only artifact; these source changes do not update it.
 
-For legacy 1.21 builds, a local JDK 21 is available on the original development Mac. Its location can be supplied as an additional toolchain search path while keeping Gradle itself on JDK 25:
+On the original development Mac, the local JDK 21 can bootstrap the wrapper without a system-wide JDK installation:
 
 ```sh
-./gradlew build -Pminecraft_version=1.21.1 \
-  -Dorg.gradle.java.installations.paths="$HOME/.local/share/spotify-integration/java/Contents/Home,$JAVA_HOME"
+JAVA_HOME="$HOME/.local/share/spotify-integration/java/Contents/Home" ./gradlew build
 ```
 
-Open `spotify-integration.code-workspace` in VS Code and select JDK 25 for Gradle. Build and development-launch tasks target 26.1.1 and inherit your Java environment; the Java/Gradle extensions are recommended in the workspace.
+Open `spotify-integration.code-workspace` in VS Code. Build and development-launch tasks target 26.1.1 and inherit your Java environment; the daemon criteria select JDK 25 for Gradle. The Java/Gradle extensions are recommended in the workspace.
 
 Source layout:
 
@@ -86,7 +84,7 @@ To add a future version, update the catalog and supply adapters for any changed 
 
 ## Validation
 
-The legacy 1.21.1 sources compile with cached dependencies and the four shared layout tests pass. **The new 26.1.1 port has not been compiled or run here:** this environment has JDK 21, no cached Minecraft 26.1.1 dependencies, and blocked dependency downloads. The configured GitHub Actions job installs JDK 25 and checks the new target. A successful build and live game checks are required before claiming tested 26.1.1 compatibility. See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for details and the manual acceptance checklist.
+The 26.1.1 release builds successfully with Java 25, all four shared tests pass, and the packaged JAR passes the metadata/dependency checks. The actual release JAR also passes an automated client smoke test in a clean Minecraft 26.1.1/Fabric 0.18.4 instance on macOS ARM64: menu entry points, control/editor screen rendering, settings clicks, scaling, HUD dragging, configuration persistence, artwork decoding/upload/release, and clean shutdown. The bundled media backend starts without reporting an error. Live Spotify playback commands/seeking, in-world HUD rendering, and Windows/Linux behavior still require manual validation. See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for details.
 
 ## Upstream and licensing
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and check every configured Minecraft target with JDKs 21 and 25 installed."""
+"""Build and check every target; Gradle provisions missing Java toolchains."""
 import json
 import os
 from pathlib import Path

@@ -49,7 +49,7 @@ public final class AlbumArt implements AutoCloseable {
                     var reader = readers.next();
                     try {
                         reader.setInput(input);
-                        if (reader.width(0) > 4096 || reader.getHeight(0) > 4096) return;
+                        if (reader.getWidth(0) > 4096 || reader.getHeight(0) > 4096) return;
                         original = reader.read(0);
                     } finally { reader.dispose(); }
                 }
@@ -57,8 +57,8 @@ public final class AlbumArt implements AutoCloseable {
                 var graphics = resized.createGraphics();
                 try {
                     graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                    int side = Math.min(original.width(), original.getHeight());
-                    int sx = (original.width() - side) / 2, sy = (original.getHeight() - side) / 2;
+                    int side = Math.min(original.getWidth(), original.getHeight());
+                    int sx = (original.getWidth() - side) / 2, sy = (original.getHeight() - side) / 2;
                     graphics.drawImage(original, 0, 0, 64, 64, sx, sy, sx + side, sy + side, null);
                 } finally { graphics.dispose(); }
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
