@@ -18,7 +18,7 @@ The mod controls the existing desktop player; Spotify handles audio playback. Th
 
 ## Features and controls
 
-- In-game card with track, artist, cover image, playback state, elapsed time and progress.
+- Transparent in-game HUD with track, artist, cover image, playback state, elapsed time and progress. Text shadows keep labels readable without a solid background covering the game.
 - Previous, play/pause and next controls in the control screen.
 - Click the progress bar to seek when the desktop player supports it.
 - Open **Move / resize HUD** to drag the card into position or pull any corner handle to resize it smoothly. Resizing keeps the card’s proportions, stays within the screen, and saves automatically. **Reset** restores the default position and size. You can also hide the HUD while paused.

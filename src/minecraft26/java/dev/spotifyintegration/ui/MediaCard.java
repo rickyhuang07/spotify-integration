@@ -27,12 +27,9 @@ public final class MediaCard {
         MediaInfo info = mod.media().current();
         boolean playing = info != null && info.getPlaying();
         GuiMatrices.push(context, layout.x(), layout.y(), (float) layout.scale());
-        rounded(context, 0, 2, 280, 92, 9, 0x66000000);
-        rounded(context, 0, 0, 280, 92, 9, 0xF0161C19);
-        context.fill(12, 0, 268, 1, 0xFF2F3A34);
-        context.text(font, mod.config().spotifyOnly ? "SPOTIFY" : "NOW PLAYING", 12, 9, GREEN, false);
+        context.text(font, mod.config().spotifyOnly ? "SPOTIFY" : "NOW PLAYING", 12, 9, GREEN, true);
         String state = info == null ? "WAITING" : playing ? "PLAYING" : "PAUSED";
-        context.text(font, state, 268 - font.width(state), 9, MUTED, false);
+        context.text(font, state, 268 - font.width(state), 9, MUTED, true);
 
         rounded(context, 12, 26, 44, 44, 5, 0xFF263A2E);
         Identifier art = mod.art().texture();
@@ -48,8 +45,8 @@ public final class MediaCard {
 
         String title = info == null ? "Open Spotify and play a track" : info.getDisplayTitle();
         String artist = info == null ? "Press M for controls and settings" : info.getArtist();
-        context.text(font, fit(title, 200), 66, 28, WHITE, false);
-        context.text(font, fit(artist.isBlank() ? "Unknown artist" : artist, 200), 66, 41, MUTED, false);
+        context.text(font, fit(title, 200), 66, 28, WHITE, true);
+        context.text(font, fit(artist.isBlank() ? "Unknown artist" : artist, 200), 66, 41, MUTED, true);
 
         for (int button = 0; button < 3; button++) {
             int x = 66 + button * 28;
@@ -73,7 +70,7 @@ public final class MediaCard {
         }
         String elapsed = info == null ? "0:00" : CardLayout.time(info.positionAt(System.currentTimeMillis()));
         String duration = info == null || info.getLengthMs() <= 0 ? "--:--" : CardLayout.time(info.getLengthMs());
-        context.text(font, elapsed + " / " + duration, 158, 59, MUTED, false);
+        context.text(font, elapsed + " / " + duration, 158, 59, MUTED, true);
 
         rounded(context, 12, 79, 256, 3, 1, 0xFF3A463F);
         if (info != null && info.getLengthMs() > 0) {

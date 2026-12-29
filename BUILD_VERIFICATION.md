@@ -1,5 +1,17 @@
 # Build verification
 
+## Transparent HUD background — 2026-12-29
+
+Removed the dark full-card panel, its drop shadow and the top separator in both renderers. The card now leaves the space behind its contents transparent. Text uses a small shadow for readability. Album art, playback controls, progress, moving/resizing and saved settings remain available.
+
+The 26.1.1 and 1.21.1 builds and all twelve existing tests passed. The actual 26.1.1 release JAR also passed the client smoke test with Mod Menu; the editor screenshot was visually inspected to confirm the panel is gone. Packaging checks passed for both targets. No new tests were added for this rendering-only change.
+
+Current distributable: `dist/spotify-integration-1.0.0+mc26.1.1.jar` (4,211,488 bytes).
+
+SHA-256: `08f258c46130587f71d78c2b24040174c2147dbd178a4ad08a5f416bad6eec0e`.
+
+The records below describe earlier releases.
+
 ## Corner resizing — 2026-12-29
 
 The HUD editor now shows four corner handles and an outline. Dragging inside the card moves it; dragging a handle smoothly resizes it while keeping its proportions and anchoring the opposite corner. Hovered/active handles highlight in white. Resizing stays inside the viewport and supports 0.5×–3× scale (or the maximum that fits). The existing configuration file stores the resulting size/position, and Reset restores the default. The settings entry is now **Move / resize HUD**. Gesture math is shared between the 26.1.1 and legacy screens.
