@@ -40,7 +40,7 @@ public final class SpotifyScreen extends InputScreen {
                 .dimensions(left, top + 52, 69, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Larger"), b -> resize(0.1))
                 .dimensions(left + 73, top + 52, 69, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Move HUD / reset"), b -> {
+        addDrawableChild(ButtonWidget.builder(Text.literal("Move / resize HUD"), b -> {
             if (client != null) client.setScreen(new HudEditorScreen(mod, this));
         }).dimensions(left + 150, top + 52, 142, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close())
@@ -49,7 +49,7 @@ public final class SpotifyScreen extends InputScreen {
 
     private Text sourceLabel() { return Text.literal(mod.config().spotifyOnly ? "Source: Spotify" : "Source: all media"); }
     private static Text toggle(String label, boolean state) { return Text.literal(label + ": " + (state ? "ON" : "OFF")); }
-    private void resize(double delta) { mod.config().scale = Math.clamp(mod.config().scale + delta, 0.65, 1.75); }
+    private void resize(double delta) { mod.config().scale = Math.clamp(mod.config().scale + delta, CardLayout.MIN_SCALE, CardLayout.MAX_SCALE); }
 
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xF00B110E);

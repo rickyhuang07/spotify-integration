@@ -4,6 +4,13 @@ package dev.spotifyintegration.ui;
 public record CardLayout(int x, int y, double scale) {
     public static final int WIDTH = 280;
     public static final int HEIGHT = 92;
+    public static final double MIN_SCALE = 0.5;
+    public static final double MAX_SCALE = 3.0;
+
+    public double width() { return WIDTH * scale; }
+    public double height() { return HEIGHT * scale; }
+    public double right() { return x + width(); }
+    public double bottom() { return y + height(); }
 
     public static CardLayout at(int screenWidth, int screenHeight, double x, double y, double requestedScale) {
         double scale = Math.min(requestedScale, Math.min(screenWidth / (double) WIDTH, screenHeight / (double) HEIGHT));

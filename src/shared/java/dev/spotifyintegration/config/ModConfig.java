@@ -2,6 +2,7 @@ package dev.spotifyintegration.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import dev.spotifyintegration.ui.CardLayout;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
@@ -23,7 +24,7 @@ public final class ModConfig {
     public void sanitize() {
         x = finiteClamp(x, 0, 1, 0.02);
         y = finiteClamp(y, 0, 1, 0.90);
-        scale = finiteClamp(scale, 0.65, 1.75, 1);
+        scale = finiteClamp(scale, CardLayout.MIN_SCALE, CardLayout.MAX_SCALE, 1);
     }
 
     private static double finiteClamp(double value, double min, double max, double fallback) {

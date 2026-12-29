@@ -1,5 +1,22 @@
 # Build verification
 
+## Corner resizing — 2026-12-29
+
+The HUD editor now shows four corner handles and an outline. Dragging inside the card moves it; dragging a handle smoothly resizes it while keeping its proportions and anchoring the opposite corner. Hovered/active handles highlight in white. Resizing stays inside the viewport and supports 0.5×–3× scale (or the maximum that fits). The existing configuration file stores the resulting size/position, and Reset restores the default. The settings entry is now **Move / resize HUD**. Gesture math is shared between the 26.1.1 and legacy screens.
+
+Validation:
+
+- The 26.1.1 and 1.21.1 Gradle builds pass all twelve JUnit tests and release packaging checks.
+- Eight new gesture tests cover all corners, opposite anchors, aspect ratio, grabbing inside a handle without a jump, screen boundaries, min/max size, small viewports, movement, releasing, and edge hit targets.
+- The actual 26.1.1 release JAR passed the client test with Mod Menu 18.0.2: all four corner mouse gestures, anchors, stopping on release, Reset, dragging, configuration reload, and return navigation. The process exited with code 0.
+- Visually inspected the rendered editor screenshot at `run/26.1.1-modmenu-smoke/screenshots/hud-editor.png`. Runtime log: `build/26.1.1/smoke/modmenu-client.log`.
+
+Current distributable: `dist/spotify-integration-1.0.0+mc26.1.1.jar` (4,211,543 bytes).
+
+SHA-256: `034683a6b3d068ac9cda4626817d89b6bce2d59f437adc60681c56beede9f2e5`.
+
+The records below describe earlier builds. Live playback commands and the in-world HUD remain outside these UI checks.
+
 ## Optional Mod Menu integration — 2026-12-29
 
 Registered a `modmenu` config-screen entrypoint that opens the existing Spotify settings with the initialized mod instance and Mod Menu as the parent screen. Settings, HUD editing and saving continue to use the same configuration file. Mod Menu is a compile-only dependency, selected per Minecraft target, and is neither required nor bundled. Development launches can opt in with `-Pwith_modmenu=true`.

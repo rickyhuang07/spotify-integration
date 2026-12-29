@@ -40,7 +40,7 @@ public final class SpotifyScreen extends InputScreen {
                 .bounds(left, top + 52, 69, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Larger"), b -> resize(0.1))
                 .bounds(left + 73, top + 52, 69, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Move HUD / reset"), b -> {
+        addRenderableWidget(Button.builder(Component.literal("Move / resize HUD"), b -> {
             if (minecraft != null) minecraft.setScreen(new HudEditorScreen(mod, this));
         }).bounds(left + 150, top + 52, 142, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
@@ -49,7 +49,7 @@ public final class SpotifyScreen extends InputScreen {
 
     private Component sourceLabel() { return Component.literal(mod.config().spotifyOnly ? "Source: Spotify" : "Source: all media"); }
     private static Component toggle(String label, boolean state) { return Component.literal(label + ": " + (state ? "ON" : "OFF")); }
-    private void resize(double delta) { mod.config().scale = Math.clamp(mod.config().scale + delta, 0.65, 1.75); }
+    private void resize(double delta) { mod.config().scale = Math.clamp(mod.config().scale + delta, CardLayout.MIN_SCALE, CardLayout.MAX_SCALE); }
 
     @Override public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xF00B110E);

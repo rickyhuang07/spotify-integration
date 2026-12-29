@@ -21,7 +21,7 @@ The mod controls the existing desktop player; Spotify handles audio playback. Th
 - In-game card with track, artist, cover image, playback state, elapsed time and progress.
 - Previous, play/pause and next controls in the control screen.
 - Click the progress bar to seek when the desktop player supports it.
-- Move the HUD with **Move HUD / reset**, adjust size, and hide it while paused.
+- Open **Move / resize HUD** to drag the card into position or pull any corner handle to resize it smoothly. Resizing keeps the card’s proportions, stays within the screen, and saves automatically. **Reset** restores the default position and size. You can also hide the HUD while paused.
 - Spotify-only filtering by default; optionally show other system media players.
 - Optional menu button. Config survives restarts and GUI-scale changes.
 - Rebind **Open Spotify controls** under Options → Controls → Key Binds → Spotify Integration. Optional playback hotkeys start unbound.
@@ -82,13 +82,13 @@ Source layout:
 | Version selection and dependencies | `gradle/minecraft-versions.json` |
 | Version-specific GUI, input and Fabric adapters | `src/compat/` |
 | Shared desktop media adapter, settings and layout | `src/shared/java/dev/spotifyintegration/` |
-| Layout and hit-testing tests | `src/test/java/dev/spotifyintegration/ui/CardLayoutTest.java` |
+| Layout, hit-testing and move/resize tests | `src/test/java/dev/spotifyintegration/ui/` |
 
 To add a future version, update the catalog and supply adapters for any changed APIs. To port to another loader, keep the `media/MediaController` adapter and replace the Fabric hooks and Minecraft GUI code.
 
 ## Validation
 
-The 26.1.1 release builds successfully with Java 25, all four shared tests pass, and the packaged JAR passes the metadata/dependency checks. The actual release JAR also passes an automated client smoke test in a clean Minecraft 26.1.1/Fabric 0.18.4 instance on macOS ARM64: menu entry points, control/editor screen rendering, settings clicks, scaling, HUD dragging, configuration persistence, artwork decoding/upload/release, and clean shutdown. The bundled media backend starts without reporting an error. Live Spotify playback commands/seeking, in-world HUD rendering, and Windows/Linux behavior still require manual validation. See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for details.
+The 26.1.1 release builds successfully with Java 25, all twelve shared tests pass, and the packaged JAR passes the metadata/dependency checks. The actual release JAR also passes an automated client smoke test in a clean Minecraft 26.1.1/Fabric 0.18.4 instance on macOS ARM64: menu entry points, control/editor screen rendering, settings clicks, scaling, HUD dragging, four-corner resizing, reset, configuration persistence, artwork decoding/upload/release, and clean shutdown. The bundled media backend starts without reporting an error. Live Spotify playback commands/seeking, in-world HUD rendering, and Windows/Linux behavior still require manual validation. See [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for details.
 
 ## Upstream and licensing
 
