@@ -1,0 +1,14 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.jdt.ls.java.home": "/Users/rickyhuang/.local/share/spotify-integration/java/Contents/Home",
+    "java.import.gradle.java.home": "/Users/rickyhuang/.local/share/spotify-integration/java/Contents/Home",
+    "java.configuration.runtimes": [
+      { "name": "JavaSE-21", "path": "/Users/rickyhuang/.local/share/spotify-integration/java/Contents/Home", "default": true }
+    ],
+    "files.exclude": { "**/.gradle": true },
+    "files.watcherExclude": { "**/.gradle/**": true, "**/build/**": true }
+  },
+  "extensions": { "recommendations": ["vscjava.vscode-java-pack", "vscjava.vscode-gradle"] }
+}

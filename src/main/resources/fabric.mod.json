@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "spotify_integration",
+  "version": "${version}",
+  "name": "Spotify Integration",
+  "description": "A standalone Spotify media HUD and control panel inspired by OneClient.",
+  "environment": "client",
+  "license": "Apache-2.0",
+  "entrypoints": { "client": ["dev.spotifyintegration.SpotifyIntegration"] },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

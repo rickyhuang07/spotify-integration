@@ -1,0 +1,48 @@
+plugins {
+    id 'fabric-loom' version '1.8.13'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'dev.spotifyintegration'
+
+base { archivesName = 'spotify-integration' }
+
+repositories {
+    maven { url = 'https://repo.polyfrost.org/releases' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+
+    // The same operating-system media backend used by EvergreenHUD / PolyPlus.
+    implementation(include('org.polyfrost:MediaSession:2.0.0')) { transitive = false }
+    implementation(include('org.jetbrains.kotlin:kotlin-stdlib:2.4.20')) { transitive = false }
+    implementation(include('net.java.dev.jna:jna:5.17.0')) { transitive = false }
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+test { useJUnitPlatform() }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+jar {
+    from('LICENSE')
+    from('THIRD_PARTY_NOTICES.md')
+    from('licenses') { into 'META-INF/licenses' }
+}
