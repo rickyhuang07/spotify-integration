@@ -1,5 +1,17 @@
 # Build verification
 
+## Optional Mod Menu integration — 2026-12-29
+
+Registered a `modmenu` config-screen entrypoint that opens the existing Spotify settings with the initialized mod instance and Mod Menu as the parent screen. Settings, HUD editing and saving continue to use the same configuration file. Mod Menu is a compile-only dependency, selected per Minecraft target, and is neither required nor bundled. Development launches can opt in with `-Pwith_modmenu=true`.
+
+The 26.1.1 and legacy 1.21.1 builds and all four shared tests pass. Packaging checks for both targets now also verify the Mod Menu entrypoint/class, its optional dependency status, and the absence of bundled Mod Menu classes. An automated test using the 26.1.1 release JAR with Mod Menu 18.0.2 verified factory registration, opening settings through Mod Menu's config action, changing/persisting settings, and returning to Mod Menu. The release also passes the client smoke test with Mod Menu absent. Both client processes exited with code 0.
+
+Updated distributable: `dist/spotify-integration-1.0.0+mc26.1.1.jar` (4,207,420 bytes).
+
+SHA-256: `034e0880f8be42dee26f035162ee57e332160704ec3c6831884a6307945abc02`.
+
+Local test logs: `build/26.1.1/smoke/modmenu-client.log` and `build/26.1.1/smoke/release-client.log`. The earlier build record below describes the release before this integration.
+
 ## Automatic Java setup
 
 Gradle now has Java 25 daemon criteria and official Adoptium download URLs for macOS/Linux ARM64 and x86_64, and Windows x86_64. The wrapper can start on the existing Java 21; Gradle then selects or provisions Java 25. The Foojay resolver supplies missing compiler toolchains, including Java 21 for the legacy targets. Java auto-download is enabled in project properties.

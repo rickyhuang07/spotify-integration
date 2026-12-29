@@ -28,6 +28,7 @@ sourceSets.main.java {
 
 repositories {
     maven { url = 'https://repo.polyfrost.org/releases' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
     mavenCentral()
 }
 
@@ -36,10 +37,18 @@ dependencies {
     if (official) {
         implementation "net.fabricmc:fabric-loader:${target.loader}"
         implementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+        compileOnly "com.terraformersmc:modmenu:${target.modmenu}"
+        if (providers.gradleProperty('with_modmenu').getOrElse('false').toBoolean()) {
+            runtimeOnly "com.terraformersmc:modmenu:${target.modmenu}"
+        }
     } else {
         mappings "net.fabricmc:yarn:${target.yarn}:v2"
         modImplementation "net.fabricmc:fabric-loader:${target.loader}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+        modCompileOnly "com.terraformersmc:modmenu:${target.modmenu}"
+        if (providers.gradleProperty('with_modmenu').getOrElse('false').toBoolean()) {
+            modRuntimeOnly "com.terraformersmc:modmenu:${target.modmenu}"
+        }
     }
 
     // The same operating-system media backend used by EvergreenHUD / PolyPlus.

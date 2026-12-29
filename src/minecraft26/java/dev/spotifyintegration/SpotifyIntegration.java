@@ -26,10 +26,16 @@ import org.slf4j.LoggerFactory;
 
 public final class SpotifyIntegration implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("spotify-integration");
+    private static SpotifyIntegration instance;
     private ModConfig config;
     private MediaController media;
     private AlbumArt art;
     private MediaCard card;
+
+    public static SpotifyIntegration getInstance() {
+        if (instance == null) throw new IllegalStateException("Spotify Integration has not initialized yet");
+        return instance;
+    }
 
     public ModConfig config() { return config; }
     public MediaController media() { return media; }
@@ -46,6 +52,7 @@ public final class SpotifyIntegration implements ClientModInitializer {
         media = new MediaController(LOGGER);
         art = new AlbumArt(client, LOGGER);
         card = new MediaCard(this);
+        instance = this;
         KeyMapping open = key("open", GLFW.GLFW_KEY_M);
         KeyMapping toggle = key("toggle", GLFW.GLFW_KEY_UNKNOWN);
         KeyMapping next = key("next", GLFW.GLFW_KEY_UNKNOWN);

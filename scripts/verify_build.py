@@ -20,6 +20,7 @@ def verify_catalog(targets):
     expected = {"26.1.1", "1.21", *(f"1.21.{patch}" for patch in range(1, 12))}
     require(set(targets) == expected, "The catalog must cover 26.1.1 and every release from 1.21 through 1.21.11.")
     for version, target in targets.items():
+        require(bool(target.get("modmenu")), f"Missing optional Mod Menu API version for {version}")
         if target.get("namespace") == "official":
             require("yarn" not in target, f"Unobfuscated Minecraft {version} must not use Yarn mappings")
             require(target["java"] == 25, f"Minecraft {version} requires Java 25")
@@ -65,6 +66,13 @@ def verify_jar(version, targets, jar_path=None):
         require("fabric-api" in metadata["depends"], "Missing Fabric API dependency")
         require(metadata["entrypoints"]["client"] == ["dev.spotifyintegration.SpotifyIntegration"],
                 "Incorrect client entrypoint")
+        require(metadata["entrypoints"].get("modmenu") == ["dev.spotifyintegration.compat.ModMenuIntegration"],
+                "Missing Mod Menu config entrypoint")
+        require("dev/spotifyintegration/compat/ModMenuIntegration.class" in jar.namelist(),
+                "Missing Mod Menu config factory")
+        require("modmenu" not in metadata["depends"], "Mod Menu must remain optional")
+        require(not any(name.startswith("com/terraformersmc/modmenu/") for name in jar.namelist()),
+                "Mod Menu API must not be bundled in the release")
         for name in ADAPTER_CLASSES:
             require(f"dev/spotifyintegration/compat/{name}.class" in jar.namelist(), f"Missing adapter: {name}")
         for name in jar.namelist():

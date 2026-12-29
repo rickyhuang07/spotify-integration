@@ -12,6 +12,8 @@ A standalone, client-side Minecraft mod inspired by OneClient's media HUD and me
 4. Open the **Spotify desktop app**, start playback there, and launch Minecraft.
 5. Press **M** in-game, or use the **Spotify** button on the title/pause menu.
 
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed for your Minecraft version, you can also open **Mods → Spotify Integration → Configure**. This opens the same settings and HUD editor; changes use the existing `config/spotify-integration.json` file and save when you leave the screen. Mod Menu is optional and is installed separately.
+
 The mod controls the existing desktop player; Spotify handles audio playback. There is no OAuth setup, client secret, token storage, Spotify API account, or Premium requirement imposed by this mod. Available controls depend on what the player exposes to the operating system. This is not an embedded Spotify streaming player.
 
 ## Features and controls
@@ -48,6 +50,8 @@ You can also select a target explicitly:
 ./gradlew build -Pminecraft_version=26.1.1
 ./gradlew runClient -Pminecraft_version=26.1.1
 ```
+
+To include Mod Menu in a development launch, add `-Pwith_modmenu=true`. Its matching API version is selected from the version catalog; Mod Menu is never bundled into the release JAR.
 
 Build outputs and development game directories are separated by Minecraft version. Fabric API remains an external mod dependency. MediaSession, Kotlin standard library and JNA are included in each mod JAR.
 
