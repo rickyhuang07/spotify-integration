@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and check every configured Minecraft target; stop at the first failure."""
+"""Build and check every configured Minecraft target with JDKs 21 and 25 installed."""
 import json
 import os
 from pathlib import Path

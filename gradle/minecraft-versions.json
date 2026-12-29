@@ -1,4 +1,9 @@
 {
+  "26.1.1": {
+    "namespace": "official", "java": 25,
+    "api": "0.145.4+26.1.1", "loader": "0.18.4",
+    "adapters": ["minecraft26"]
+  },
   "1.21": {
     "yarn": "1.21+build.1", "api": "0.100.8+1.21", "loader": "0.16.14",
     "adapters": ["matrix-stack", "texture-legacy", "image-legacy", "hud-legacy", "input-legacy", "keys-legacy"]

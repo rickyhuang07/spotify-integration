@@ -1,4 +1,4 @@
-name: Build all Minecraft 1.21 versions
+name: Build Minecraft versions
 
 on:
   push:
@@ -37,9 +37,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            21
+            25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Compile, test and remap
+      - name: Compile, test and package
         run: ./gradlew build -Pminecraft_version=${{ matrix.minecraft }} --stacktrace
       - name: Check release packaging
         run: python3 scripts/verify_build.py ${{ matrix.minecraft }}

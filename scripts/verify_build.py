@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check target selection and the metadata/content of a remapped release JAR."""
+"""Check target selection and release metadata for obfuscated and official Minecraft builds."""
 import argparse
 import json
 from pathlib import Path
@@ -17,10 +17,14 @@ def require(condition, message):
 
 
 def verify_catalog(targets):
-    expected = {"1.21", *(f"1.21.{patch}" for patch in range(1, 12))}
-    require(set(targets) == expected, "The catalog must cover every release from 1.21 through 1.21.11.")
+    expected = {"26.1.1", "1.21", *(f"1.21.{patch}" for patch in range(1, 12))}
+    require(set(targets) == expected, "The catalog must cover 26.1.1 and every release from 1.21 through 1.21.11.")
     for version, target in targets.items():
-        require(target["yarn"].startswith(version + "+build."), f"Wrong Yarn version for {version}")
+        if target.get("namespace") == "official":
+            require("yarn" not in target, f"Unobfuscated Minecraft {version} must not use Yarn mappings")
+            require(target["java"] == 25, f"Minecraft {version} requires Java 25")
+        else:
+            require(target["yarn"].startswith(version + "+build."), f"Wrong Yarn version for {version}")
         require(target["api"].endswith("+" + version), f"Wrong Fabric API version for {version}")
         classes = []
         for adapter in target["adapters"]:
@@ -29,6 +33,14 @@ def verify_catalog(targets):
             classes.extend(source.stem for source in sources)
         require(len(classes) == len(ADAPTER_CLASSES) and set(classes) == ADAPTER_CLASSES,
                 f"Missing or duplicate compatibility classes for {version}: {classes}")
+        source_dirs = [ROOT / "src/shared/java",
+                       ROOT / ("src/minecraft26/java" if target.get("namespace") == "official" else "src/main/java")]
+        source_dirs.extend(ROOT / f"src/compat/{adapter}/java" for adapter in target["adapters"])
+        names = []
+        for source_dir in source_dirs:
+            names.extend(path.relative_to(source_dir).as_posix() for path in source_dir.rglob("*.java"))
+        require(len(names) == len(set(names)), f"Duplicate production classes for {version}")
+        require("dev/spotifyintegration/SpotifyIntegration.java" in names, f"Missing client entrypoint for {version}")
     print(f"Verified adapter selection for all {len(targets)} Minecraft releases.")
 
 
@@ -48,14 +60,27 @@ def verify_jar(version, targets, jar_path=None):
         require(metadata["version"].endswith("+mc" + version), "Mod version is missing its Minecraft target")
         require(metadata["depends"]["fabricloader"] == ">=" + targets[version]["loader"],
                 "Wrong minimum Fabric Loader version")
-        require(metadata["depends"]["java"] == ">=21", "Wrong minimum Java version")
+        require(metadata["depends"]["java"] == ">=" + str(targets[version].get("java", 21)),
+                "Wrong minimum Java version")
         require("fabric-api" in metadata["depends"], "Missing Fabric API dependency")
         require(metadata["entrypoints"]["client"] == ["dev.spotifyintegration.SpotifyIntegration"],
                 "Incorrect client entrypoint")
         for name in ADAPTER_CLASSES:
             require(f"dev/spotifyintegration/compat/{name}.class" in jar.namelist(), f"Missing adapter: {name}")
+        for name in jar.namelist():
+            if name.startswith("dev/spotifyintegration/") and name.endswith(".class"):
+                bytecode = jar.read(name)
+                require(int.from_bytes(bytecode[6:8], "big") == targets[version].get("java", 21) + 44,
+                        f"Incorrect Java bytecode version in {name}")
+                if targets[version].get("namespace") == "official":
+                    require(not re.search(rb"net/minecraft/class_\d+", bytecode),
+                            f"Intermediary Minecraft reference in {name}")
         entrypoint = jar.read("dev/spotifyintegration/SpotifyIntegration.class")
-        require(b"net/minecraft/class_310" in entrypoint, "Release JAR was not remapped to intermediary names")
+        if targets[version].get("namespace") == "official":
+            require(b"net/minecraft/client/Minecraft" in entrypoint, "Release JAR is missing official Minecraft names")
+            require(b"net/minecraft/class_310" not in entrypoint, "Unobfuscated release contains intermediary names")
+        else:
+            require(b"net/minecraft/class_310" in entrypoint, "Release JAR was not remapped to intermediary names")
         nested = [item["file"] for item in metadata.get("jars", [])]
         require(len(nested) == 3 and all(name in jar.namelist() for name in nested),
                 "Missing nested MediaSession, Kotlin or JNA dependency")

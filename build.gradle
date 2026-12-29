@@ -1,14 +1,18 @@
 plugins {
-    id 'fabric-loom' version '1.14.10'
+    id 'net.fabricmc.fabric-loom' version '1.15.5' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.15.5' apply false
     id 'maven-publish'
 }
 
 def targets = new groovy.json.JsonSlurper().parse(file('gradle/minecraft-versions.json'))
-def minecraftVersion = providers.gradleProperty('minecraft_version').getOrElse('1.21.1')
+def minecraftVersion = providers.gradleProperty('minecraft_version').getOrElse('26.1.1')
 def target = targets[minecraftVersion]
 if (target == null) {
     throw new GradleException("Unsupported Minecraft version '${minecraftVersion}'. Choose: ${targets.keySet().join(', ')}")
 }
+def official = target.namespace == 'official'
+def javaVersion = target.java ?: 21
+apply plugin: (official ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap')
 
 version = "1.0.0+mc${minecraftVersion}"
 group = 'dev.spotifyintegration'
@@ -18,6 +22,7 @@ base { archivesName = 'spotify-integration' }
 layout.buildDirectory = file("build/${minecraftVersion}")
 loom { runs { client { runDir "run/${minecraftVersion}" } } }
 sourceSets.main.java {
+    setSrcDirs(['src/shared/java', official ? 'src/minecraft26/java' : 'src/main/java'])
     target.adapters.each { adapter -> srcDir "src/compat/${adapter}/java" }
 }
 
@@ -28,9 +33,14 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
-    mappings "net.fabricmc:yarn:${target.yarn}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${target.loader}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+    if (official) {
+        implementation "net.fabricmc:fabric-loader:${target.loader}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+    } else {
+        mappings "net.fabricmc:yarn:${target.yarn}:v2"
+        modImplementation "net.fabricmc:fabric-loader:${target.loader}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${target.api}"
+    }
 
     // The same operating-system media backend used by EvergreenHUD / PolyPlus.
     implementation(include('org.polyfrost:MediaSession:2.0.0')) { transitive = false }
@@ -43,18 +53,19 @@ dependencies {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
     withSourcesJar()
 }
-tasks.withType(JavaCompile).configureEach { options.release = 21 }
+tasks.withType(JavaCompile).configureEach { options.release = javaVersion }
 test { useJUnitPlatform() }
 
 processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraft_version', minecraftVersion
     inputs.property 'loader_version', target.loader
+    inputs.property 'java_version', javaVersion
     filesMatching('fabric.mod.json') {
-        expand version: project.version, minecraft_version: minecraftVersion, loader_version: target.loader
+        expand version: project.version, minecraft_version: minecraftVersion, loader_version: target.loader, java_version: javaVersion
     }
 }
 
